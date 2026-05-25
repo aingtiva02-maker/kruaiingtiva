@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ภารกิจสำรวจรูปร่างดวงจันทร์ - ป.4</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #a29bfe;
+            --accent: #fdcb6e;
+            --success: #00b894;
+            --danger: #d63031;
+            --dark: #0f1123;
+            --glass: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --neon-glow: 0 0 15px rgba(108, 92, 231, 0.6);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1e1f43 0%, #0a0b16 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* Animated Space Background */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            animation: starMovement 100s linear infinite;
+        }
+
+        @keyframes starMovement {
+            from { background-position: 0 0, 40px 60px, 130px 270px; }
+            to { background-position: 550px 1100px, 40px 760px, 1130px 270px; }
+        }
+
+        /* Game Container & Screens */
+        .game-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            max-height: 850px;
+            background: rgba(15, 17, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--glass-border);
+            border-radius: 24px;
+            position: relative;
+            z-index: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), var(--neon-glow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                border-radius: 0;
+                max-height: 100vh;
+                border: none;
+            }
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            padding: 25px;
+            flex-grow: 1;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Reusable UI Components */
+        .glass-panel {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), #4834d4);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 5px rgba(108, 92, 231, 0.2);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), #e1b12c);
+            color: #0f1123;
+            box-shadow: 0 4px 15px rgba(253, 203, 110, 0.4);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, var(--danger), #b33939);
+            box-shadow: 0 4px 15px rgba(214, 48, 49, 0.4);
+        }
+
+        .audio-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+        }
+
+        /* Screen Specifics */
+        /* 1. Start Screen */
+        .logo-area {
+            text-align: center;
+            margin-top: 40px;
+            margin-bottom: 30px;
+        }
+        .logo-moon {
+            font-size: 5rem;
+            filter: drop-shadow(0 0 15px rgba(253, 203, 110, 0.8));
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .logo-title {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(to right, #fff, var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 10px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        .form-control {
+            background: rgba(255,255,255,0.06);
+            border: 2px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: var(--neon-glow);
+            background: rgba(255,255,255,0.12);
+        }
+        .row-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+        }
+
+        /* 2. Map Screen */
+        .user-badge {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 15px;
+        }
+        .map-container {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .level-node {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .level-node.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background: rgba(0,0,0,0.2);
+        }
+        .level-node.completed {
+            border-color: var(--success);
+            background: rgba(0, 184, 148, 0.08);
+        }
+        .level-node:not(.locked):hover {
+            transform: scale(1.02);
+            border-color: var(--primary);
+            box-shadow: var(--neon-glow);
+        }
+        .level-num {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            margin-right: 15px;
+        }
+        .level-node.locked .level-num {
+            background: #555;
+        }
+        .level-node.completed .level-num {
+            background: var(--success);
+        }
+        .level-info {
+            flex-grow: 1;
+        }
+        .level-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .level-stars {
+            color: var(--accent);
+            font-size: 0.9rem;
+            margin-top: 4px;
+        }
+
+        /* 3. Game Screen Top Info */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .stat-box {
+            background: var(--glass);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid var(--glass-border);
+        }
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+            transition: width 0.3s ease;
+        }
+        .timer-container {
+            width: 100%;
+            height: 6px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 3px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            display: none;
+        }
+        .timer-bar {
+            height: 100%;
+            width: 100%;
+            background: var(--danger);
+        }
+
+        /* Gameplay Styles */
+        .question-box {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            min-height: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .visual-display {
+            height: 160px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .moon-canvas-container {
+            width: 130px;
+            height: 130px;
+            position: relative;
+        }
+        canvas {
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(253, 203, 110, 0.4);
+        }
+
+        /* Mechanics Options */
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            width: 100%;
+        }
+        .option-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--glass-border);
+            padding: 14px 20px;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 400;
+            display: flex;
+            align-items: center;
+            font-size: 1.05rem;
+        }
+        .option-card:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--secondary);
+        }
+        .option-card.correct {
+            background: rgba(0, 184, 148, 0.25) !important;
+            border-color: var(--success) !important;
+            box-shadow: 0 0 15px rgba(0, 184, 148, 0.4);
+        }
+        .option-card.incorrect {
+            background: rgba(214, 48, 49, 0.25) !important;
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 15px rgba(214, 48, 49, 0.4);
+        }
+
+        /* Drag and Drop Mechanic (Level 3) */
+        .drag-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            width: 100%;
+        }
+        .drop-zone {
+            width: 100%;
+            height: 90px;
+            border: 3px dashed var(--secondary);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1rem;
+            color: var(--secondary);
+            background: rgba(162, 155, 254, 0.05);
+            transition: all 0.2s;
+        }
+        .drop-zone.hover {
+            background: rgba(162, 155, 254, 0.2);
+            border-color: white;
+        }
+        .drag-items-pool {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+        .drag-item {
+            background: var(--primary);
+            padding: 10px 18px;
+            border-radius: 12px;
+            cursor: grab;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .drag-item:active {
+            cursor: grabbing;
+        }
+
+        /* Combo Popup Effect */
+        .combo-popup {
+            position: absolute;
+            left: 50%;
+            top: 40%;
+            transform: translate(-50%, -50%) scale(0.5);
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            text-shadow: 0 0 20px rgba(253, 203, 110, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            z-index: 100;
+        }
+        @keyframes comboAnim {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-15deg); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.2) rotate(10deg); }
+            70% { opacity: 1; transform: translate(-50%, -50%) scale(1) rotate(10deg); }
+            100% { opacity: 0; transform: translate(-50%, -200%) scale(0.8); }
+        }
+
+        /* Screen Shake Animation */
+        .shake {
+            animation: shakeAnim 0.4s ease-in-out;
+        }
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* Confetti Effect Particle Canvas */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        /* Result Screen */
+        .result-stars {
+            font-size: 3rem;
+            color: var(--accent);
+            text-align: center;
+            margin: 20px 0;
+            letter-spacing: 10px;
+        }
+
+        /* Certificate Screen */
+        .certificate-box {
+            background: #fff;
+            color: #2c3e50;
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            border: 8px double #bdc3c7;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .cert-title {
+            font-weight: 800;
+            font-size: 1.6rem;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .cert-sub {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+        }
+        .cert-name {
+            font-size: 1.4rem;
+            font-weight: 600;
+            border-bottom: 2px dashed #34495e;
+            display: inline-block;
+            padding: 0 15px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+        .cert-score-badge {
+            width: 80px;
+            height: 80px;
+            background: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 15px auto;
+            color: #0f1123;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* Admin Dashboard */
+        .admin-link {
+            text-align: center;
+            margin-top: auto;
+            padding-top: 15px;
+        }
+        .admin-link span {
+            font-size: 0.85rem;
+            opacity: 0.4;
+            cursor: pointer;
+        }
+        .table-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255,255,255,0.05);
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        th {
+            background: rgba(108, 92, 231, 0.3);
+            font-weight: 600;
+        }
+
+        /* Print Override */
+        @media print {
+            body * { visibility: hidden; }
+            .certificate-box, .certificate-box * { visibility: visible; }
+            .certificate-box {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars"></div>
+
+    <div class="game-container" id="gameContainer">
+        <button class="audio-toggle" id="audioToggleBtn" onclick="toggleMute()">🔊</button>
+        <canvas id="confetti-canvas"></canvas>
+        <div class="combo-popup" id="comboPopup">Combo x2</div>
+
+        <div class="screen active" id="screenStart">
+            <div class="logo-area">
+                <div class="logo-moon">🌕</div>
+                <h1 class="logo-title">ภารกิจสำรวจ<br>รูปร่างดวงจันทร์</h1>
+                <p style="color: var(--secondary); font-weight: 300; margin-top: 5px;">วิทยาศาสตร์ ประถมศึกษาปีที่ 4</p>
+            </div>
+
+            <div class="glass-panel">
+                <div class="input-group">
+                    <label style="font-weight: 600;">ชื่อ - นามสกุล</label>
+                    <input type="text" id="inputName" class="form-control" placeholder="เด็กชาย/เด็กหญิง รักเรียน">
+                </div>
+                <div class="row-grid">
+                    <div class="input-group">
+                        <label style="font-weight: 600;">ชั้นเรียน</label>
+                        <select id="inputClass" class="form-control">
+                            <option value="ป.4/1">ประถมศึกษาปีที่ 4/1</option>
+                            <option value="ป.4/2">ประถมศึกษาปีที่ 4/2</option>
+                            <option value="ป.4/3">ประถมศึกษาปีที่ 4/3</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label style="font-weight: 600;">เลขที่</label>
+                        <input type="number" id="inputNo" class="form-control" placeholder="1" min="1">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-accent" style="width: 100%; margin-top: 10px;" onclick="startToMap()">
+                🚀 เริ่มผจญภัยอวกาศ
+            </button>
+
+            <div class="admin-link">
+                <span onclick="enterAdmin()">แดชบอร์ดคุณครู</span>
+            </div>
+        </div>
+
+        <div class="screen" id="screenMap">
+            <div class="user-badge glass-panel">
+                <div>
+                    <h3 id="displayPlayerName" style="color: var(--accent);">นักสำรวจ: </h3>
+                    <p id="displayPlayerClass" style="font-size: 0.85rem; opacity: 0.8;"></p>
+                </div>
+                <div style="text-align: right;">
+                    <span style="color: var(--accent); font-weight: 800; font-size: 1.2rem;">⭐ <span id="totalStars">0</span></span>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 15px; font-weight: 600; font-size: 1.3rem;">เลือกสถานีภารกิจ</h2>
+            <div class="map-container" id="levelMapContainer">
+                </div>
+
+            <button class="btn btn-danger" style="margin-top: auto; width: 100%;" onclick="navigate('screenStart')">
+                ↩️ กลับหน้าหลัก
+            </button>
+        </div>
+
+        <div class="screen" id="screenGame">
+            <div class="game-header">
+                <div class="stat-box">❤️ <span id="heartCount">3</span></div>
+                <div id="comboBadge" class="stat-box" style="background: rgba(253,203,110,0.2); border-color: var(--accent); color: var(--accent); display:none;">
+                    🔥 Combo <span id="comboCount">0</span>
+                </div>
+                <div class="stat-box">คะแนน: <span id="scoreCount">0</span></div>
+            </div>
+
+            <div class="progress-container">
+                <div class="progress-bar" id="gameProgressBar"></div>
+            </div>
+
+            <div class="timer-container" id="gameTimerContainer">
+                <div class="timer-bar" id="gameTimerBar"></div>
+            </div>
+
+            <div class="glass-panel question-box" id="questionText">
+                กำลังโหลดคำถาม...
+            </div>
+
+            <div class="visual-display">
+                <div class="moon-canvas-container">
+                    <canvas id="moonCanvas" width="130" height="130"></canvas>
+                </div>
+            </div>
+
+            <div id="gameInteractionArea" style="width: 100%; flex-grow: 1;">
+                </div>
+        </div>
+
+        <div class="screen" id="screenResult" style="justify-content: center; text-align: center;">
+            <h1 id="resultHeader" style="font-size: 2.2rem; font-weight: 800;">ผ่านภารกิจสำเร็จ!</h1>
+            <p id="resultSub" style="color: var(--secondary); margin-top: 5px;"></p>
+            
+            <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+
+            <div class="glass-panel" style="margin: 20px 0; text-align: left;">
+                <p style="font-size: 1.1rem; margin-bottom: 8px;">📊 ผลการประเมินสถานี:</p>
+                <p>ทำคะแนนได้: <strong id="resultScore" style="color: var(--accent); font-size: 1.2rem;">0</strong> คะแนน</p>
+                <p>ตอบถูกทั้งหมด: <strong id="resultCorrect" style="color: var(--success);">0</strong> / 10 ข้อ</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; width: 100%;">
+                <button class="btn btn-accent" id="btnNextLevel" onclick="nextLevelAction()">สถานีถัดไป ➡️</button>
+                <button class="btn" onclick="navigate('screenMap')">🗺️ แผนที่ภารกิจ</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screenCertificate" style="overflow-y: auto;">
+            <h2 style="text-align: center; margin-bottom: 20px; font-weight: 800;">🎓 ใบประกาศเกียรติคุณ</h2>
+            
+            <div class="certificate-box">
+                <div class="cert-title">ใบรับรองผู้เชี่ยวชาญดวงจันทร์</div>
+                <div class="cert-sub">สถาบันวิจัยดาราศาสตร์เยาวชน ป.4</div>
+                <p style="font-size: 0.9rem; margin-bottom: 10px;">ขอมอบใบประกาศเกียรติคุณฉบับนี้ให้ไว้เพื่อแสดงว่า</p>
+                <div class="cert-name" id="certName">นางสาวรักเรียน ยิ่งดี</div>
+                <p style="font-size: 0.9rem; line-height: 1.6; max-width: 320px; margin: 0 auto 15px auto;">
+                    ได้ผ่านการฝึกฝนและทำภารกิจสำรวจรูปร่างของดวงจันทร์ ครบทั้ง 5 สถานีหลัก ตามหลักสูตรวิทยาศาสตร์อย่างยอดเยี่ยม
+                </p>
+                <div class="cert-score-badge" id="certGrade">S</div>
+                <p style="font-size: 0.95rem; font-weight: 600;">คะแนนรวม: <span id="certScore" style="color:#e67e22;">0</span> คะแนน</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: auto;">
+                <button class="btn btn-accent" onclick="window.print()">🖨️ พิมพ์ / บันทึก PDF</button>
+                <button class="btn btn-danger" onclick="navigate('screenStart')">🏠 กลับหน้าหลัก</button>
+            </div>
+        </div>
+
+        <div class="screen" id="screenAdmin">
+            <h2 style="font-weight: 800; border-bottom: 2px solid var(--primary); padding-bottom: 8px; margin-bottom: 15px;">
+                🔑 แดชบอร์ดคะแนนนักเรียน
+            </h2>
+            <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 15px;">
+                ข้อมูลการทดสอบที่บันทึกไว้ในระบบ Local Storage ของอุปกรณ์นี้
+            </p>
+
+            <div class="table-container">
+                <table id="adminScoreTable">
+                    <thead>
+                        <tr>
+                            <th>ชื่อ-สกุล</th>
+                            <th>ชั้น</th>
+                            <th>เลขที่</th>
+                            <th>คะแนน</th>
+                            <th>เกรด</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: auto; padding-top: 20px;">
+                <button class="btn btn-danger" style="flex: 1;" onclick="clearAdminData()">🧹 ล้างข้อมูล</button>
+                <button class="btn" style="flex: 1;" onclick="navigate('screenStart')">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // GLOBAL CONSTANTS & GAME DATA
+        const LEVEL_CONFIGS = [
+            { id: 1, name: "รู้จักรูปร่างของดวงจันทร์", desc: "แยกแยะ ขึ้น-แรม จากรูปร่างดวงจันทร์", type: "choice" },
+            { id: 2, name: "เรียงลำดับดวงจันทร์ข้างขึ้น", desc: "เรียงทิศทางจากสว่างน้อยไปสว่างมาก", type: "choice_sequence" },
+            { id: 3, name: "สร้างแบบจำลองรูปร่างดวงจันทร์", desc: "ลากข้อความจับคู่ภาพจำลองดวงจันทร์ให้ถูกต้อง", type: "drag_drop" },
+            { id: 4, name: "เรียงลำดับดวงจันทร์ข้างแรม", desc: "เรียงลำดับดวงจันทร์จาก แรม 15 ค่ำ ไป ขึ้น 15 ค่ำ", type: "tap_sequence" },
+            { id: 5, name: "ศึกบอสดวงจันทร์มหาโหด", desc: "จับเวลาท้าทาย + คะแนนคูณสอง!", type: "boss" }
+        ];
+
+        // POOL OF QUESTIONS FOR RANDOMIZATION
+        const QUESTION_BANK = {
+            level1: [
+                { q: "ดวงจันทร์มีลักษณะมืดหมดทั้งดวง ตรงกับวันใด?", phase: 0, ans: "แรม 15 ค่ำ", opt: ["ขึ้น 15 ค่ำ", "แรม 8 ค่ำ", "ขึ้น 8 ค่ำ", "แรม 15 ค่ำ"] },
+                { q: "ดวงจันทร์สว่างเต็มดวงสวยงาม ตรงกับวันใด?", phase: 1, ans: "ขึ้น 15 ค่ำ", opt: ["ขึ้น 15 ค่ำ", "แรม 15 ค่ำ", "แรม 8 ค่ำ", "ขึ้น 8 ค่ำ"] },
+                { q: "ดวงจันทร์สว่างครึ่งดวง โดยส่วนสว่างอยู่ทางทิศตะวันออก ตรงกับวันใด?", phase: 0.5, typeSpecial: "waxing_quarter", ans: "ขึ้น 8 ค่ำ", opt: ["ขึ้น 8 ค่ำ", "แรม 8 ค่ำ", "ขึ้น 15 ค่ำ", "แรม 15 ค่ำ"] },
+                { q: "ดวงจันทร์สว่างครึ่งดวง โดยส่วนสว่างอยู่ทางทิศตะวันตก ตรงกับวันใด?", phase: 0.5, typeSpecial: "waning_quarter", ans: "แรม 8 ค่ำ", opt: ["ขึ้น 8 ค่ำ", "แรม 8 ค่ำ", "ขึ้น 15 ค่ำ", "แรม 15 ค่ำ"] },
+                { q: "วันขึ้น 12 ค่ำ รูปร่างของดวงจันทร์จะเป็นอย่างไร?", phase: 0.75, ans: "สว่างเกือบเต็มดวงเหลือขอบมืดเล็กน้อย", opt: ["สว่างเกือบเต็มดวงเหลือขอบมืดเล็กน้อย", "มืดเกือบทั้งดวง", "สว่างครึ่งดวงพอดี", "มืดหมดทั้งดวง"] },
+                { q: "วันแรม 12 ค่ำ รูปร่างของดวงจันทร์จะเป็นอย่างไร?", phase: 0.25, ans: "มืดเกือบหมดดวงเหลือเสี้ยวสว่างเล็กน้อย", opt: ["มืดเกือบหมดดวงเหลือเสี้ยวสว่างเล็กน้อย", "สว่างเต็มดวง", "สว่างครึ่งดวงพอดี", "สว่างเกือบเต็มดวง"] },
+                { q: "หากวันนี้ดวงจันทร์เป็นรูปเสี้ยวสว่างเล็กน้อย และวันต่อไปจะสว่างขึ้นเรื่อยๆ น่าจะเป็นช่วงใด?", phase: 0.15, ans: "ข้างขึ้นค่ำน้อยๆ", opt: ["ข้างขึ้นค่ำน้อยๆ", "ข้างแรมค่ำมากๆ", "วันแรม 15 ค่ำ", "วันขึ้น 15 ค่ำ"] },
+                { q: "แสงของดวงจันทร์ที่มองเห็นจากโลกเกิดจากอะไร?", phase: 1, ans: "แสงอาทิตย์สะท้อนผิวของดวงจันทร์", opt: ["แสงอาทิตย์สะท้อนผิวของดวงจันทร์", "ดวงจันทร์ผลิตแสงเองได้", "แสงจากดวงดาวอื่นๆ", "แสงจากโลกสะท้อน"] },
+                { q: "คนบนโลกจะเห็นดวงจันทร์ดวงเดิม เปลี่ยนแปลงรูปร่างเวียนซ้ำเดิมทุกๆ กี่วัน?", phase: 0, ans: "ประมาณ 30 วัน", opt: ["ประมาณ 30 วัน", "ประมาณ 15 วัน", "ประมาณ 365 วัน", "ประมาณ 7 วัน"] },
+                { q: "ดวงจันทร์หันด้านเดิมเข้าหาโลกเสมอเพราะเหตุใด?", phase: 1, ans: "คาบการหมุนรอบตัวเองเท่ากับหมุนรอบโลก", opt: ["คาบการหมุนรอบตัวเองเท่ากับหมุนรอบโลก", "ดวงจันทร์ไม่ได้หมุนรอบตัวเอง", "โลกดึงดูดไว้ไม่ให้หมุน", "ดวงจันทร์ใหญ่กว่าโลก"] }
+            ],
+            level2: [
+                { q: "ดวงจันทร์ช่วง 'ข้างขึ้น' แสงสว่างจะเปลี่ยนแปลงอย่างไร?", phase: 0.5, ans: "ค่อยๆ สว่างขึ้นจากทิศตะวันตกไปตะวันออก", opt: ["ค่อยๆ สว่างขึ้นจากทิศตะวันตกไปตะวันออก", "ค่อยๆ มืดลงเรื่อยๆ", "สว่างเต็มดวงทันที", "ไม่มีข้อถูก"] },
+                { q: "ข้อใดเรียงลำดับการเกิดข้างขึ้นจากเริ่มต้นได้อย่างถูกต้อง?", phase: 0.2, ans: "ขึ้น 3 ค่ำ -> ขึ้น 8 ค่ำ -> ขึ้น 15 ค่ำ", opt: ["ขึ้น 3 ค่ำ -> ขึ้น 8 ค่ำ -> ขึ้น 15 ค่ำ", "ขึ้น 15 ค่ำ -> ขึ้น 8 ค่ำ -> ขึ้น 3 ค่ำ", "ขึ้น 8 ค่ำ -> ขึ้น 3 ค่ำ -> ขึ้น 15 ค่ำ", "ขึ้น 3 ค่ำ -> ขึ้น 15 ค่ำ -> ขึ้น 8 ค่ำ"] },
+                { q: "จากวัน 'ขึ้น 1 ค่ำ' ไปจนถึง 'ขึ้น 15 ค่ำ' ใช้เวลาประมาณกี่สัปดาห์?", phase: 1, ans: "2 สัปดาห์", opt: ["2 สัปดาห์", "1 สัปดาห์", "4 สัปดาห์", "3 สัปดาห์"] },
+                { q: "ดวงจันทร์ในวันขึ้น 8 ค่ำ จะขึ้นจากขอบฟ้าเวลาใดโดยประมาณ?", phase: 0.5, ans: "เที่ยงวัน", opt: ["เที่ยงวัน", "หกโมงเย็น", "เที่ยงคืน", "หกโมงเช้า"] },
+                { q: "วันขึ้น 15 ค่ำ ดวงจันทร์จะอยู่ตรงหัวเราพอดีในเวลาใด?", phase: 1, ans: "เที่ยงคืน", opt: ["เที่ยงคืน", "เที่ยงวัน", "เย็น", "เช้า"] },
+                { q: "ลักษณะเด่นของดวงจันทร์ช่วงข้างขึ้นคือข้อใด?", phase: 0.6, ans: "เห็นดวงจันทร์ในช่วงหัวค่ำ", opt: ["เห็นดวงจันทร์ในช่วงหัวค่ำ", "เห็นดวงจันทร์เฉพาะตอนใกล้รุ่ง", "ดวงจันทร์มืดสนิท", "ไม่มีแสงสะท้อนเลย"] },
+                { q: "ดวงจันทร์แบบเสี้ยวบางๆ ด้านสว่างชี้ไปทางทิศตะวันตกช่วงหัวค่ำ คือวันใด?", phase: 0.15, ans: "ขึ้น 3 ค่ำ", opt: ["ขึ้น 3 ค่ำ", "แรม 12 ค่ำ", "แรม 3 ค่ำ", "ขึ้น 12 ค่ำ"] },
+                { q: "เรียงจากมืดไปสว่าง: วันไหนสว่างที่สุด?", phase: 1, ans: "ขึ้น 15 ค่ำ", opt: ["ขึ้น 15 ค่ำ", "ขึ้น 11 ค่ำ", "ขึ้น 7 ค่ำ", "ขึ้น 3 ค่ำ"] },
+                { q: "ดวงจันทร์ช่วงข้างขึ้น สังเกตเห็นได้ง่ายในเวลาใด?", phase: 0.5, ans: "หลังดวงอาทิตย์ตกดินช่วงหัวค่ำ", opt: ["หลังดวงอาทิตย์ตกดินช่วงหัวค่ำ", "ช่วงตี 4 ถึง 5", "เฉพาะตอนเที่ยงวัน", "ทุกเวลาเท่ากัน"] },
+                { q: "คำว่า 'ดวงจันทร์เวียนขวา' ในซีกโลกเหนือหรือข้างขึ้นหมายถึงด้านใดโตขึ้น?", phase: 0.7, ans: "ด้านขวาค่อยๆ สว่างเพิ่มขึ้น", opt: ["ด้านขวาค่อยๆ สว่างเพิ่มขึ้น", "ด้านซ้ายค่อยๆ สว่างเพิ่มขึ้น", "สว่างจากบนลงล่าง", "สว่างจากล่างขึ้นบน"] }
+            ],
+            level3: [
+                { q: "จับคู่ตำแหน่ง: ตัวแบบจำลองหมายเลข 1 มืดสนิททั้งดวง", phase: 0, ans: "แรม 15 ค่ำ", opt: ["แรม 15 ค่ำ", "ขึ้น 15 ค่ำ", "ขึ้น 8 ค่ำ", "แรม 8 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: ตัวแบบจำลองดวงจันทร์สว่างด้านขวาครึ่งดวงพอดี", phase: 0.5, typeSpecial: "waxing_quarter", ans: "ขึ้น 8 ค่ำ", opt: ["ขึ้น 8 ค่ำ", "แรม 8 ค่ำ", "ขึ้น 15 ค่ำ", "แรม 15 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: ตัวแบบจำลองดวงจันทร์สว่างจ้าทั่วทั้งดวงทรงกลม", phase: 1, ans: "ขึ้น 15 ค่ำ", opt: ["ขึ้น 15 ค่ำ", "แรม 15 ค่ำ", "ขึ้น 8 ค่ำ", "แรม 8 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: ตัวแบบจำลองดวงจันทร์สว่างด้านซ้ายครึ่งดวงพอดี", phase: 0.5, typeSpecial: "waning_quarter", ans: "แรม 8 ค่ำ", opt: ["แรม 8 ค่ำ", "ขึ้น 8 ค่ำ", "ขึ้น 15 ค่ำ", "แรม 15 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: เสี้ยวสว่างบางๆ แผ่ออกทิศตะวันตกหลังอาทิตย์ตกดิน", phase: 0.2, ans: "ขึ้น 3 ค่ำ", opt: ["ขึ้น 3 ค่ำ", "แรม 3 ค่ำ", "แรม 13 ค่ำ", "ขึ้น 13 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: ดวงจันทร์มืดแหว่งเว้าไปเหลือเสี้ยวสว่างฝั่งซ้ายตอนเช้ามืด", phase: 0.8, typeSpecial: "waning_crescent", ans: "แรม 12 ค่ำ", opt: ["แรม 12 ค่ำ", "ขึ้น 12 ค่ำ", "ขึ้น 4 ค่ำ", "แรม 4 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: ดวงจันทร์สว่างนูนเกือบเต็มดวงในข้างขึ้นค่ำมากๆ", phase: 0.8, typeSpecial: "waxing_gibbous", ans: "ขึ้น 11 ค่ำ", opt: ["ขึ้น 11 ค่ำ", "แรม 11 ค่ำ", "ขึ้น 2 ค่ำ", "แรม 2 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: แบบจำลองโลกอยู่ตรงกลาง ระหว่างดวงอาทิตย์กับดวงจันทร์พอดีเกิดวันใด?", phase: 1, ans: "ขึ้น 15 ค่ำ", opt: ["ขึ้น 15 ค่ำ", "แรม 15 ค่ำ", "ขึ้น 8 ค่ำ", "แรม 8 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: แบบจำลองดวงจันทร์อยู่ตรงกลางระหว่างโลกและดวงอาทิตย์", phase: 0, ans: "แรม 15 ค่ำ", opt: ["แรม 15 ค่ำ", "ขึ้น 15 ค่ำ", "ขึ้น 8 ค่ำ", "แรม 8 ค่ำ"] },
+                { q: "จับคู่ตำแหน่ง: ดวงจันทร์ทำมุมตั้งฉากระหว่างโลกและดวงอาทิตย์ในฝั่งข้างแรม", phase: 0.5, typeSpecial: "waning_quarter", ans: "แรม 8 ค่ำ", opt: ["แรม 8 ค่ำ", "ขึ้น 8 ค่ำ", "แรม 15 ค่ำ", "ขึ้น 15 ค่ำ"] }
+            ],
+            level4: [
+                { q: "แตะเรียงลำดับดวงจันทร์ข้างแรม: ข้อใดคือความหมายของ 'ข้างแรม'?", phase: 0.5, ans: "ช่วงที่ดวงจันทร์ค่อยๆ ลดความสว่างลง", opt: ["ช่วงที่ดวงจันทร์ค่อยๆ ลดความสว่างลง", "ช่วงที่ดวงจันทร์สว่างขึ้น", "ช่วงที่ไม่มีดวงจันทร์เลย", "ช่วงดวงจันทร์สีแดง"] },
+                { q: "เริ่มจากแรม 15 ค่ำ (มืดสุด) ดวงจันทร์จะเปลี่ยนสู่ช่วงใดต่อไป?", phase: 0.05, ans: "ขึ้น 1 ค่ำ", opt: ["ขึ้น 1 ค่ำ", "แรม 14 ค่ำ", "ขึ้น 15 ค่ำ", "แรม 1 ค่ำ"] },
+                { q: "วันแรม 8 ค่ำดวงจันทร์จะขึ้นจากขอบฟ้าตรงกับเวลาใด?", phase: 0.5, typeSpecial: "waning_quarter", ans: "เที่ยงคืน", opt: ["เที่ยงคืน", "เที่ยงวัน", "หกโมงเย็น", "หกโมงเช้า"] },
+                { q: "ช่วงข้างแรมเราจะเห็นดวงจันทร์ได้ดีที่สุดในช่วงเวลาใด?", phase: 0.3, ans: "ช่วงดึกและตอนเช้ามืด", opt: ["ช่วงดึกและตอนเช้ามืด", "ช่วงหัวค่ำ", "ช่วงเที่ยงวันพอดี", "ไม่สามารถมองเห็นได้"] },
+                { q: "จากแรม 1 ค่ำ ไปถึงแรม 15 ค่ำ ดวงจันทร์จะแหว่งมืดจากด้านใด?", phase: 0.5, ans: "มืดจากด้านทิศตะวันตกไปทิศตะวัน東", opt: ["มืดจากด้านทิศตะวันตกไปทิศตะวันออก", "มืดจากล่างขึ้นบน", "มืดจากขวาไปซ้าย", "มืดพร้อมกันทั้งดวง"] },
+                { q: "วันแรม 1 ค่ำ รูปร่างดวงจันทร์เป็นอย่างไร?", phase: 0.95, ans: "เกือบเต็มดวง แหว่งขอบขวาเล็กน้อย", opt: ["เกือบเต็มดวง แหว่งขอบขวาเล็กน้อย", "มืดสนิท", "สว่างครึ่งดวง", "เป็นเสี้ยวบางๆ"] },
+                { q: "ข้อใดเรียงช่วงข้างแรมจากสว่างมากไปมืดสนิทได้ถูกต้อง?", phase: 0.5, ans: "แรม 3 ค่ำ -> แรม 8 ค่ำ -> แรม 15 ค่ำ", opt: ["แรม 3 ค่ำ -> แรม 8 ค่ำ -> แรม 15 ค่ำ", "แรม 15 ค่ำ -> แรม 8 ค่ำ -> แรม 3 ค่ำ", "แรม 8 ค่ำ -> แรม 15 ค่ำ -> แรม 3 ค่ำ", "ไม่มีข้อใดถูก"] },
+                { q: "คืนที่มืดมิดที่สุดเหมาะกับการดูดาวหลบแสงจันทร์ คือคืนใด?", phase: 0, ans: "แรม 15 ค่ำ", opt: ["แรม 15 ค่ำ", "ขึ้น 15 ค่ำ", "แรม 8 ค่ำ", "ขึ้น 8 ค่ำ"] },
+                { q: "ดวงจันทร์ข้างแรมดวงสว่างครึ่งซีกซ้าย จะตกดินช่วงเวลาใด?", phase: 0.5, typeSpecial: "waning_quarter", ans: "เที่ยงวัน", opt: ["เที่ยงวัน", "เที่ยงคืน", "หกโมงเย็น", "หกโมงเช้า"] },
+                { q: "พลังดึงดูดของดวงจันทร์และดวงอาทิตย์ในวันแรม 8 ค่ำ ทำให้เกิดปรากฏการณ์น้ำใด?", phase: 0.5, ans: "น้ำตาย (น้ำขึ้นน้ำลงน้อยที่สุด)", opt: ["น้ำตาย (น้ำขึ้นน้ำลงน้อยที่สุด)", "น้ำเกิด (น้ำขึ้นมากที่สุด)", "น้ำท่วมฉับพลัน", "ไม่มีผลต่อระดับน้ำ"] }
+            ]
+        };
+
+        // STATE VARIABLES
+        let audioCtx = null;
+        let isMuted = false;
+        
+        let playerData = {
+            name: "",
+            class: "",
+            no: "",
+            completedLevels: [], 
+            levelStars: {}, 
+            totalScore: 0
+        };
+
+        let currentLevel = null;
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let currentScore = 0;
+        let currentCorrectCount = 0;
+        let hearts = 3;
+        let combo = 0;
+        
+        // Timer for Boss Mode
+        let bossTimer = null;
+        let bossTimeLeft = 100; // Percentage
+        const BOSS_TIME_SPEED = 0.8; // Speed multiplier for countdown
+
+        // INITIALIZATION
+        window.addEventListener('DOMContentLoaded', () => {
+            initStarsParallax();
+            loadPlayerData();
+            updateMuteButtonUI();
+        });
+
+        // AUDIO CONTROLLER (Web Audio API Synthesizer)
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSound(type) {
+            if (isMuted) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === 'correct') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(523.25, now); // C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+                osc.start(now);
+                osc.stop(now + 0.4);
+            } else if (type === 'incorrect') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.linearRampToValueAtTime(90, now + 0.3);
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            } else if (type === 'victory') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(587.33, now);
+                osc.frequency.setValueAtTime(880, now + 0.15);
+                osc.frequency.setValueAtTime(1174.66, now + 0.3);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.6);
+                osc.start(now);
+                osc.stop(now + 0.6);
+            }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            updateMuteButtonUI();
+        }
+
+        function updateMuteButtonUI() {
+            const btn = document.getElementById('audioToggleBtn');
+            btn.innerHTML = isMuted ? "🔇" : "🔊";
+        }
+
+        // BACKGROUND ANIMATION INTERACTION
+        function initStarsParallax() {
+            document.body.addEventListener('mousemove', (e) => {
+                const stars = document.querySelector('.stars');
+                const x = e.clientX / window.innerWidth;
+                const y = e.clientY / window.innerHeight;
+                stars.style.transform = `translate(-${x * 15}px, -${y * 15}px)`;
+            });
+        }
+
+        // NAVIGATION ENGINE
+        function navigate(screenId) {
+            playSound('click');
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            
+            // Clear interval timers when leaving games
+            if (screenId !== 'screenGame' && bossTimer) {
+                clearInterval(bossTimer);
+            }
+        }
+
+        // PERSISTENCE (Local Storage)
+        function loadPlayerData() {
+            const saved = localStorage.getItem('moon_game_player');
+            if (saved) {
+                playerData = JSON.parse(saved);
+                document.getElementById('inputName').value = playerData.name || "";
+                document.getElementById('inputClass').value = playerData.class || "ป.4/1";
+                document.getElementById('inputNo').value = playerData.no || "";
+            }
+        }
+
+        function savePlayerData() {
+            localStorage.setItem('moon_game_player', JSON.stringify(playerData));
+            
+            // Save to Master Records list for Teacher view
+            let records = JSON.parse(localStorage.getItem('moon_game_records') || '[]');
+            // Check if player record already exists to overwrite or push new
+            const existingIdx = records.findIndex(r => r.name === playerData.name && r.class === playerData.class && r.no === playerData.no);
+            
+            let grade = calcGrade(playerData.totalScore);
+            let currentRecord = {
+                name: playerData.name,
+                class: playerData.class,
+                no: playerData.no,
+                score: playerData.totalScore,
+                grade: grade
+            };
+
+            if (existingIdx > -1) {
+                records[existingIdx] = currentRecord;
+            } else {
+                records.push(currentRecord);
+            }
+            localStorage.setItem('moon_game_records', JSON.stringify(records));
+        }
+
+        function calcGrade(score) {
+            if (score >= 450) return 'S';
+            if (score >= 380) return 'A';
+            if (score >= 280) return 'B';
+            return 'C';
+        }
+
+        // FLOW: START -> MAP SCREEN
+        function startToMap() {
+            const name = document.getElementById('inputName').value.trim();
+            const cls = document.getElementById('inputClass').value;
+            const no = document.getElementById('inputNo').value.trim();
+
+            if (!name || !no) {
+                alert("กรุณากรอกข้อมูล ชื่อ-นามสกุล และเลขที่ให้ครบถ้วนก่อนออกสำรวจนะครับเด็กๆ 🚀");
+                return;
+            }
+
+            playerData.name = name;
+            playerData.class = cls;
+            playerData.no = no;
+            
+            if(!playerData.completedLevels) playerData.completedLevels = [];
+            if(!playerData.levelStars) playerData.levelStars = {};
+            if(!playerData.totalScore) playerData.totalScore = 0;
+
+            document.getElementById('displayPlayerName').innerText = `นักสำรวจ: ${name}`;
+            document.getElementById('displayPlayerClass').innerText = `ห้อง ${cls} เลขที่ ${no}`;
+            
+            renderMap();
+            navigate('screenMap');
+        }
+
+        // RENDER THE INTERACTIVE LEVEL MAP
+        function renderMap() {
+            const container = document.getElementById('levelMapContainer');
+            container.innerHTML = "";
+            let totalStarsCount = 0;
+
+            LEVEL_CONFIGS.forEach((lvl, idx) => {
+                const isLocked = idx > 0 && !playerData.completedLevels.includes(LEVEL_CONFIGS[idx-1].id);
+                const isCompleted = playerData.completedLevels.includes(lvl.id);
+                const starsGot = playerData.levelStars[lvl.id] || 0;
+                totalStarsCount += starsGot;
+
+                let starString = "⭐".repeat(starsGot) + "☆".repeat(3 - starsGot);
+                if (!isCompleted && !isLocked) starString = "ยังไม่เริ่มภารกิจ";
+
+                const node = document.createElement('div');
+                node.className = `level-node ${isLocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}`;
+                node.innerHTML = `
+                    <div class="level-num">${lvl.id === 5 ? '👑' : lvl.id}</div>
+                    <div class="level-info">
+                        <div class="level-name">${lvl.name}</div>
+                        <p style="font-size:0.8rem; opacity:0.7;">${lvl.desc}</p>
+                        <div class="level-stars">${isLocked ? '🔒 ล็อกอยู่' : starString}</div>
+                    </div>
+                `;
+
+                if (!isLocked) {
+                    node.onclick = () => startLevel(lvl.id);
+                }
+                container.appendChild(node);
+            });
+
+            document.getElementById('totalStars').innerText = totalStarsCount;
+            playerData.totalStars = totalStarsCount;
+        }
+
+        // LEVEL INITIATION ENGINE
+        function startLevel(levelId) {
+            currentLevel = LEVEL_CONFIGS.find(l => l.id === levelId);
+            currentScore = 0;
+            currentCorrectCount = 0;
+            currentQuestionIndex = 0;
+            hearts = 3;
+            combo = 0;
+
+            // Gather & shuffle questions
+            let questionsPool = [];
+            if (currentLevel.id === 5) {
+                // Boss Battle blends questions from levels 1, 2, 3
+                questionsPool = [...QUESTION_BANK.level1, ...QUESTION_BANK.level2, ...QUESTION_BANK.level3];
+            } else {
+                questionsPool = [...QUESTION_BANK[`level${currentLevel.id}`]];
+            }
+
+            // Shuffle mechanism
+            currentQuestions = questionsPool.sort(() => 0.5 - Math.random()).slice(0, 10);
+
+            // Interface Preparation
+            document.getElementById('scoreCount').innerText = "0";
+            document.getElementById('heartCount').innerText = "3";
+            document.getElementById('comboBadge').style.display = "none";
+            
+            if (currentLevel.type === 'boss') {
+                document.getElementById('gameTimerContainer').style.display = "block";
+                startBossTimer();
+            } else {
+                document.getElementById('gameTimerContainer').style.display = "none";
+            }
+
+            loadQuestion();
+            navigate('screenGame');
+        }
+
+        // TIMER FOR BOSS MODE
+        function startBossTimer() {
+            if (bossTimer) clearInterval(bossTimer);
+            bossTimeLeft = 100;
+            updateTimerBarUI();
+
+            bossTimer = setInterval(() => {
+                bossTimeLeft -= BOSS_TIME_SPEED;
+                updateTimerBarUI();
+
+                if (bossTimeLeft <= 0) {
+                    clearInterval(bossTimer);
+                    handleAnswer(null, false, true); // Timeout counts as incorrect
+                }
+            }, 100);
+        }
+
+        function updateTimerBarUI() {
+            document.getElementById('gameTimerBar').style.width = `${bossTimeLeft}%`;
+        }
+
+        // QUESTION BUILDER & INTERACTIVE ENGINE
+        function loadQuestion() {
+            if (currentQuestionIndex >= currentQuestions.length || hearts <= 0) {
+                endLevel();
+                return;
+            }
+
+            const qData = currentQuestions[currentQuestionIndex];
+            
+            // Progress Bar
+            const progPercent = (currentQuestionIndex / currentQuestions.length) * 100;
+            document.getElementById('gameProgressBar').style.width = `${progPercent}%`;
+
+            // Setup text and rendering canvas
+            document.getElementById('questionText').innerText = `ข้อที่ ${currentQuestionIndex + 1}: ${qData.q}`;
+            drawMoon(qData.phase, qData.typeSpecial);
+
+            // Construct Interactive Area based on mechanics type
+            const interactionArea = document.getElementById('gameInteractionArea');
+            interactionArea.innerHTML = "";
+
+            if (currentLevel.type === 'choice' || currentLevel.type === 'choice_sequence' || currentLevel.type === 'boss') {
+                // Choice Mode
+                const grid = document.createElement('div');
+                grid.className = "options-grid";
+                
+                // Shuffle options
+                const shuffledOpts = [...qData.opt].sort(() => 0.5 - Math.random());
+                
+                shuffledOpts.forEach(optText => {
+                    const btn = document.createElement('div');
+                    btn.className = "option-card";
+                    btn.innerText = optText;
+                    btn.onclick = () => evaluateChoice(btn, optText, qData.ans);
+                    grid.appendChild(btn);
+                });
+                interactionArea.appendChild(grid);
+
+            } else if (currentLevel.type === 'drag_drop') {
+                // Drag & Drop Mode
+                const container = document.createElement('div');
+                container.className = "drag-container";
+
+                const dropZone = document.createElement('div');
+                dropZone.className = "drop-zone";
+                dropZone.innerText = "📍 ลากคำตอบมาวางที่นี่";
+                
+                // HTML5 Drag Event Listeners
+                dropZone.addEventListener('dragover', (e) => e.preventDefault());
+                dropZone.addEventListener('dragenter', () => dropZone.classList.add('hover'));
+                dropZone.addEventListener('dragleave', () => dropZone.classList.remove('hover'));
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropZone.classList.remove('hover');
+                    const selectedAns = e.dataTransfer.getData('text/plain');
+                    evaluateDragDrop(selectedAns, qData.ans);
+                });
+
+                const pool = document.createElement('div');
+                pool.className = "drag-items-pool";
+
+                const shuffledOpts = [...qData.opt].sort(() => 0.5 - Math.random());
+                shuffledOpts.forEach(optText => {
+                    const item = document.createElement('div');
+                    item.className = "drag-item";
+                    item.innerText = optText;
+                    item.setAttribute('draggable', 'true');
+                    
+                    item.addEventListener('dragstart', (e) => {
+                        e.dataTransfer.setData('text/plain', optText);
+                    });
+                    
+                    // Touch Support for Mobile Drag & Drop Simulation
+                    item.addEventListener('touchend', (e) => {
+                        evaluateDragDrop(optText, qData.ans);
+                    });
+
+                    pool.appendChild(item);
+                });
+
+                container.appendChild(dropZone);
+                container.appendChild(pool);
+                interactionArea.appendChild(container);
+
+            } else if (currentLevel.type === 'tap_sequence') {
+                // Tap Sequence Verification Mode
+                const grid = document.createElement('div');
+                grid.className = "options-grid";
+                
+                const labelText = document.createElement('p');
+                labelText.style.textAlign = 'center';
+                labelText.style.fontSize = '0.9rem';
+                labelText.style.color = 'var(--secondary)';
+                labelText.style.marginBottom = '5px';
+                labelText.innerText = "กดตัวเลือกที่สัมพันธ์และถูกต้องที่สุด";
+                grid.appendChild(labelText);
+
+                const shuffledOpts = [...qData.opt].sort(() => 0.5 - Math.random());
+                shuffledOpts.forEach(optText => {
+                    const btn = document.createElement('div');
+                    btn.className = "option-card";
+                    btn.innerText = optText;
+                    btn.onclick = () => evaluateChoice(btn, optText, qData.ans);
+                    grid.appendChild(btn);
+                });
+                interactionArea.appendChild(grid);
+            }
+
+            if (currentLevel.type === 'boss') {
+                startBossTimer();
+            }
+        }
+
+        // EVALUATIONS MECHANICS
+        function evaluateChoice(element, chosen, correct) {
+            // Block double Clicking
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach(c => c.classList.add('disabled'));
+
+            if (chosen === correct) {
+                element.classList.add('correct');
+                handleAnswer(true);
+            } else {
+                element.classList.add('incorrect');
+                // Highlight the correct answer
+                cards.forEach(c => {
+                    if (c.innerText === correct) c.classList.add('correct');
+                });
+                handleAnswer(false);
+            }
+        }
+
+        function evaluateDragDrop(chosen, correct) {
+            if (chosen === correct) {
+                handleAnswer(true);
+            } else {
+                handleAnswer(false);
+            }
+        }
+
+        // CORE SYSTEM RESPONSE ENGINE
+        function handleAnswer(isCorrect, isBonusPoints = false, isTimeout = false) {
+            if (bossTimer) clearInterval(bossTimer);
+
+            if (isCorrect) {
+                playSound('correct');
+                currentCorrectCount++;
+                combo++;
+                
+                // Calculate rewards points
+                let pointsEarned = 10;
+                if (combo >= 3) {
+                    pointsEarned += 5;
+                    triggerComboPopup();
+                }
+                if (currentLevel.type === 'boss') {
+                    pointsEarned *= 2; // Double score in boss battle
+                }
+                
+                currentScore += pointsEarned;
+                document.getElementById('scoreCount').innerText = currentScore;
+
+                if (combo >= 2) {
+                    const badge = document.getElementById('comboBadge');
+                    badge.style.display = "block";
+                    document.getElementById('comboCount').innerText = combo;
+                }
+            } else {
+                playSound('incorrect');
+                combo = 0;
+                document.getElementById('comboBadge').style.display = "none";
+                
+                hearts--;
+                document.getElementById('heartCount').innerText = hearts;
+                
+                // Screen shake animation feedback
+                const container = document.getElementById('gameContainer');
+                container.classList.add('shake');
+                setTimeout(() => container.classList.remove('shake'), 400);
+
+                if (isTimeout) {
+                    alert("⏳ หมดเวลาสำหรับข้อนี้ซะแล้ว!");
+                }
+            }
+
+            // Progression timer delay
+            setTimeout(() => {
+                currentQuestionIndex++;
+                loadQuestion();
+            }, 1200);
+        }
+
+        function triggerComboPopup() {
+            const popup = document.getElementById('comboPopup');
+            popup.innerText = `🔥 Combo x${combo}!`;
+            popup.style.animation = 'comboAnim 0.8s ease-out forwards';
+            setTimeout(() => {
+                popup.style.animation = 'none';
+            }, 800);
+        }
+
+        // CANVAS MOON PROCEDURAL RENDERING ENGINE
+        function drawMoon(phase, specialType = null) {
+            const canvas = document.getElementById('moonCanvas');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const r = w / 2;
+
+            ctx.clearRect(0, 0, w, h);
+
+            // Draw Background Cosmic Glow Aura
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = "rgba(253, 203, 110, 0.3)";
+
+            // Draw Base Deep Space shadow background (The unlit side of moon)
+            ctx.fillStyle = "#2c3e50";
+            ctx.beginPath();
+            ctx.arc(r, r, r - 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Reset Shadows for details
+            ctx.shadowBlur = 0;
+
+            // Draw craters details on unlit background subtly
+            ctx.fillStyle = "rgba(0,0,0,0.15)";
+            ctx.beginPath(); ctx.arc(r - 20, r - 20, 10, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(r + 25, r + 15, 7, 0, Math.PI*2); ctx.fill();
+
+            // Render Lit Portion according to phase and characteristics
+            ctx.fillStyle = "#fde047"; // Beautiful Premium Moon Yellow
+
+            if (specialType === "waxing_quarter") {
+                // First Quarter Moon (Right Side Bright)
+                ctx.beginPath();
+                ctx.arc(r, r, r - 5, -Math.PI/2, Math.PI/2, false);
+                ctx.fill();
+            } else if (specialType === "waning_quarter") {
+                // Third Quarter Moon (Left Side Bright)
+                ctx.beginPath();
+                ctx.arc(r, r, r - 5, -Math.PI/2, Math.PI/2, true);
+                ctx.fill();
+            } else if (specialType === "waxing_gibbous") {
+                // Waxing Gibbous (Right heavy, Left partially illuminated)
+                ctx.beginPath();
+                ctx.arc(r, r, r - 5, -Math.PI/2, Math.PI/2, false);
+                ctx.fill();
+                ctx.fillStyle = "#fde047";
+                ctx.ellipse(r, r, r/2, r - 5, 0, -Math.PI/2, Math.PI/2, true);
+                ctx.fill();
+            } else if (specialType === "waning_crescent") {
+                // Waning Crescent (Left slim crescent)
+                ctx.fillStyle = "#fde047";
+                ctx.beginPath();
+                ctx.arc(r, r, r - 5, -Math.PI/2, Math.PI/2, true);
+                ctx.fill();
+                ctx.fillStyle = "#2c3e50"; // mask
+                ctx.ellipse(r, r, r/2, r - 5, 0, -Math.PI/2, Math.PI/2, true);
+                ctx.fill();
+            } else {
+                // Generic Procedural Interpolation
+                if (phase === 1) {
+                    ctx.fillStyle = "#fde047";
+                    ctx.beginPath();
+                    ctx.arc(r, r, r - 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (phase === 0) {
+                    // Entirely dark
+                } else if (phase > 0 && phase < 1) {
+                    ctx.beginPath();
+                    ctx.arc(r, r, r - 5, -Math.PI/2, Math.PI/2, phase < 0.5);
+                    ctx.fill();
+                }
+            }
+
+            // Procedural Overlay Craters for the Sunlit zone
+            ctx.fillStyle = "rgba(234, 179, 8, 0.3)";
+            ctx.beginPath(); ctx.arc(r + 10, r - 25, 8, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(r - 10, r + 20, 12, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(r + 20, r + 5, 6, 0, Math.PI*2); ctx.fill();
+        }
+
+        // COMPLETION ACTIONS ENGINE
+        function endLevel() {
+            if (bossTimer) clearInterval(bossTimer);
+            
+            let starsEarned = 0;
+            if (currentCorrectCount >= 9) starsEarned = 3;
+            else if (currentCorrectCount >= 7) starsEarned = 2;
+            else if (currentCorrectCount >= 5) starsEarned = 1;
+
+            // Save Progress state locally
+            if (currentCorrectCount >= 5) {
+                // Successfully cleared the stage
+                document.getElementById('resultHeader').innerText = "🎉 ผ่านภารกิจสำเร็จ!";
+                document.getElementById('resultHeader').style.color = "var(--success)";
+                document.getElementById('btnNextLevel').style.display = "inline-flex";
+
+                if (!playerData.completedLevels.includes(currentLevel.id)) {
+                    playerData.completedLevels.push(currentLevel.id);
+                }
+                
+                // Keep highest stars recorded
+                const previousStars = playerData.levelStars[currentLevel.id] || 0;
+                if (starsEarned > previousStars) {
+                    playerData.levelStars[currentLevel.id] = starsEarned;
+                }
+                
+                playerData.totalScore += currentScore;
+                savePlayerData();
+                playSound('victory');
+                startConfettiEffect();
+            } else {
+                // Failed the stage requirements
+                document.getElementById('resultHeader').innerText = "💥 ภารกิจล้มเหลว!";
+                document.getElementById('resultHeader').style.color = "var(--danger)";
+                document.getElementById('btnNextLevel').style.display = "none";
+                playSound('incorrect');
+            }
+
+            // Update UI elements
+            document.getElementById('resultSub').innerText = `สถานี: ${currentLevel.name}`;
+            document.getElementById('resultStars').innerText = "⭐".repeat(starsEarned) + "☆".repeat(3 - starsEarned);
+            document.getElementById('resultScore').innerText = currentScore;
+            document.getElementById('resultCorrect').innerText = currentCorrectCount;
+
+            navigate('screenResult');
+        }
+
+        function nextLevelAction() {
+            const currentIdx = LEVEL_CONFIGS.findIndex(l => l.id === currentLevel.id);
+            if (currentIdx > -1 && currentIdx < LEVEL_CONFIGS.length - 1) {
+                startLevel(LEVEL_CONFIGS[currentIdx + 1].id);
+            } else {
+                // Completed all levels completely -> Route to graduation certificate
+                showCertificate();
+            }
+        }
+
+        function showCertificate() {
+            document.getElementById('certName').innerText = playerData.name;
+            document.getElementById('certScore').innerText = playerData.totalScore;
+            
+            let finalGrade = calcGrade(playerData.totalScore);
+            document.getElementById('certGrade').innerText = finalGrade;
+
+            navigate('screenCertificate');
+        }
+
+        // CONFETTI GRAPHICS ENGINE (Canvas Animation)
+        function startConfettiEffect() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+
+            let particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    d: Math.random() * canvas.height,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    tilt: Math.random() * 10 - 5,
+                    tiltAngleIncremental: Math.random() * 0.07 + 0.02,
+                    tiltAngle: 0
+                });
+            }
+
+            let animationFrameId;
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach((p, idx) => {
+                    p.tiltAngle += p.tiltAngleIncremental;
+                    p.y += (Math.cos(p.d) + 3 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle);
+                    p.tilt = Math.sin(p.tiltAngle - idx / 3) * 15;
+
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                    ctx.stroke();
+                });
+
+                // Stop loop if particles fall past boundary heights
+                if (particles.every(p => p.y > canvas.height)) {
+                    cancelAnimationFrame(animationFrameId);
+                    ctx.clearRect(0,0,canvas.width,canvas.height);
+                } else {
+                    animationFrameId = requestAnimationFrame(draw);
+                }
+            }
+            draw();
+        }
+
+        // TEACHER / ADMIN DASHBOARD MECHANICS
+        function enterAdmin() {
+            const code = prompt("🔑 กรุณากรอกรหัสผ่านเข้าสู่ระบบหลังบ้านคุณครู:");
+            if (code === "admin123") {
+                renderAdminData();
+                navigate('screenAdmin');
+            } else if (code !== null) {
+                alert("❌ รหัสผ่านไม่ถูกต้อง!");
+            }
+        }
+
+        function renderAdminData() {
+            const tbody = document.querySelector('#adminScoreTable tbody');
+            tbody.innerHTML = "";
+            
+            let records = JSON.parse(localStorage.getItem('moon_game_records') || '[]');
+            
+            if (records.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; opacity:0.6;">ยังไม่มีข้อมูลบันทึกผลคะแนนของนักเรียน</td></tr>`;
+                return;
+            }
+
+            records.forEach(r => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${r.name}</td>
+                    <td>${r.class}</td>
+                    <td style="text-align:center;">${r.no}</td>
+                    <td style="color:var(--accent); font-weight:600;">${r.score}</td>
+                    <td style="font-weight:800; text-align:center;">${r.grade}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function clearAdminData() {
+            if (confirm("⚠️ คุณครูแน่ใจใช่ไหมครับว่าต้องการล้างฐานข้อมูลคะแนนของนักเรียนทั้งหมดในเครื่องนี้?")) {
+                localStorage.removeItem('moon_game_records');
+                localStorage.removeItem('moon_game_player');
+                playerData = { name: "", class: "", no: "", completedLevels: [], levelStars: {}, totalScore: 0 };
+                renderAdminData();
+                alert("🧹 ล้างข้อมูลเรียบร้อยแล้วครับคุณครู!");
+            }
+        }
+    </script>
+</body>
+</html>
